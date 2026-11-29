@@ -58,17 +58,17 @@ const parseTokenEndpointResponse = (responseText: string): TokenEndpointResponse
 const isValidStoredSession =(session: Partial<AuthSession> | null): session is AuthSession =>
     !!session && !!session.accessToken && !!session.csrfToken && !!session.name;
 
-const computeState = (session: AuthSession | undefined, isServerReachable: boolean): ApiClientState => {
+const computeState = (session: AuthSession | undefined, isServerReachable: boolean, isScreenLocked: boolean): ApiClientState => {
     if(!isServerReachable) {
-        return { status: ApiClientStatus.ServerUnavailable, session };
+        return { status: ApiClientStatus.ServerUnavailable, session, isScreenLocked };
     }
     if(!session) {
-        return { status: ApiClientStatus.NotLoggedIn, session };
+        return { status: ApiClientStatus.NotLoggedIn, session, isScreenLocked };
     }
     if(!session.account) {
-        return { status: ApiClientStatus.LoginOnly, session };
+        return { status: ApiClientStatus.LoginOnly, session, isScreenLocked };
     }
-    return { status: ApiClientStatus.LoggedIntoAccount, session };
+    return { status: ApiClientStatus.LoggedIntoAccount, session, isScreenLocked };
 };
 
 export class ApiClient {
@@ -83,6 +83,7 @@ export class ApiClient {
     oidcOptions: ApiClientOidcOptions | undefined;
     onSessionEnded: (() => void) | undefined;
     isServerReachable: boolean;
+    isScreenLocked: boolean;
     reconnectIntervalInMilliseconds: number;
     private oidcClient: OidcClient | undefined;
     private refreshPromise: Promise<AuthSession | undefined> | undefined;
@@ -99,10 +100,11 @@ export class ApiClient {
         authSessionStore: Storage,
         oidcOptions?: ApiClientOidcOptions) {
         this.isServerReachable = true;
+        this.isScreenLocked = false;
         this.reconnectIntervalInMilliseconds = DefaultReconnectIntervalInMilliseconds;
         this.listeners = new Set();
         this.reconnectTimer = undefined;
-        this.state = computeState(undefined, true);
+        this.state = computeState(undefined, true, false);
         window.addEventListener('online', this._handleOnline);
         window.addEventListener('offline', this._handleOffline);
         this.isLoggedIn = false;
@@ -240,6 +242,33 @@ export class ApiClient {
             return await this.refreshSession();
         }
         return this.session;
+    }
+
+    getSessionForScreenLock = async (): Promise<AuthSession | undefined> => {
+        if(this.refreshPromise) {
+            await this.refreshPromise;
+        }
+        return await this.getValidSession();
+    }
+
+    lockSession = (encryptedSession: AuthSession): boolean => {
+        if(this.session?.accessToken !== encryptedSession.accessToken) {
+            this._endSession(true);
+            return false;
+        }
+        this.isScreenLocked = true;
+        this.lastLoginVerificationTime = undefined;
+        this._setSession(undefined);
+        return true;
+    }
+
+    discardLockedSession = () => {
+        this._endSession(true);
+    }
+
+    unlockSession = (session: AuthSession) => {
+        this.isScreenLocked = false;
+        this._setSession(session);
     }
 
     refreshSession = (): Promise<AuthSession | undefined> => {
@@ -438,6 +467,9 @@ export class ApiClient {
                 csrfToken: tokenResponse.csrf_token ?? currentSession.csrfToken,
                 expiresAt: getExpiresAt(tokenResponse.expires_in)
             };
+            if(this.session !== currentSession) {
+                return this.session;
+            }
             this._setSession(refreshedSession);
             return refreshedSession;
         } catch(refreshError) {
@@ -506,7 +538,8 @@ export class ApiClient {
     }
 
     _endSession = (notify: boolean) => {
-        const hadSession = !!this.session;
+        const hadSession = !!this.session || this.isScreenLocked;
+        this.isScreenLocked = false;
         this.lastLoginVerificationTime = undefined;
         this._setSession(undefined);
         if(notify && hadSession && this.onSessionEnded) {
@@ -583,8 +616,10 @@ export class ApiClient {
     }
 
     _notify = () => {
-        const newState = computeState(this.session, this.isServerReachable);
-        if(newState.status === this.state.status && newState.session === this.state.session) {
+        const newState = computeState(this.session, this.isServerReachable, this.isScreenLocked);
+        if(newState.status === this.state.status
+            && newState.session === this.state.session
+            && newState.isScreenLocked === this.state.isScreenLocked) {
             return;
         }
         this.state = newState;

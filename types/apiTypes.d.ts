@@ -38,4 +38,5 @@ interface TokenEndpointResponse {
 export interface ApiClientState {
     status: ApiClientStatus;
     session: AuthSession | undefined;
+    isScreenLocked: boolean;
 }
