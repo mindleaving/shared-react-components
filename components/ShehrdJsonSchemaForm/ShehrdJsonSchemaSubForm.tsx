@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Dictionary, IndexableObject, Update } from "../../types/frontendTypes";
 import { JsonSchemaTypeDefintion, ObjectJsonSchemaTypeDefintion, ShehrdJsonSchemaCustomizations, ShehrdJsonSchemaFormValidator } from "../../types/shehrdJsonSchemaFormTypes";
 import { Col, Dropdown, DropdownButton, Row } from "react-bootstrap";
@@ -72,6 +72,20 @@ export const ShehrdJsonSchemaSubForm = <T,>(props: ShehrdJsonSchemaSubFormProps<
         const initiallyActiveOptionalPropertyNames = intersect(allPropertyNames, customizations?.initiallyActiveOptionalProperties ?? [], (a,b) => a === b);
         return distinct(nonEmptyValues.concat(initiallyActiveOptionalPropertyNames));
     });
+    const requestedOptionalPropertyNames = customizations?.initiallyActiveOptionalProperties;
+    useEffect(() => {
+        if(!requestedOptionalPropertyNames || requestedOptionalPropertyNames.length === 0) {
+            return;
+        }
+        setActiveOptionalPropertyNames(state => {
+            const newPropertyNames = intersect(allPropertyNames, requestedOptionalPropertyNames, (a,b) => a === b)
+                .filter(propertyName => !state.includes(propertyName));
+            if(newPropertyNames.length === 0) {
+                return state;
+            }
+            return state.concat(newPropertyNames);
+        });
+    }, [ requestedOptionalPropertyNames, allPropertyNames ]);
     const activeOptionalProperties = useMemo(() =>
         toDictionary(
             activeOptionalPropertyNames,

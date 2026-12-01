@@ -16,6 +16,7 @@ interface ShehrdJsonSchemaFormWithDataManagementProps<T> {
     onSubmitted?: (item: T) => void;
     validator: ShehrdJsonSchemaFormValidator;
     customizations?: ShehrdJsonSchemaCustomizations;
+    customizationsBuilder?: (formData: T | undefined) => ShehrdJsonSchemaCustomizations;
 
     formId?: string;
     hideSubmitButton?: boolean;
@@ -83,7 +84,7 @@ export const ShehrdJsonSchemaFormWithDataManagement = <T,>(props: ShehrdJsonSche
         hideButtons={props.hideSubmitButton}
         showResetButton={props.showResetButton}
         validator={props.validator}
-        customizations={props.customizations}
+        customizations={props.customizationsBuilder ? props.customizationsBuilder(formData) : props.customizations}
     />);
 
 }
