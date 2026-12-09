@@ -22,7 +22,10 @@ const formatNumber = (value: number, decimals?: number, precision?: number) => {
         }
         return value.toPrecision(precision);
     }
-    return value.toFixed(0);
+    return `${value}`;
+}
+const hasNumericValue = (value?: number): value is number => {
+    return value !== undefined && value !== null && !isNaN(value);
 }
 export const NumericFormControl = (props: NumericFormControlProps) => {
 
@@ -38,7 +41,7 @@ export const NumericFormControl = (props: NumericFormControlProps) => {
     } = props;
 
     const ref = useRef<HTMLInputElement>(null);
-    const [ inputValue, setInputValue ] = useState<string>(value && !isNaN(value) ? formatNumber(value, decimals, precision) : '');
+    const [ inputValue, setInputValue ] = useState<string>(hasNumericValue(value) ? formatNumber(value, decimals, precision) : '');
     const [ autoBlurTimeout, setAutoBlurTimeout ] = useState<number>();
 
     const blur = () => {
@@ -60,7 +63,7 @@ export const NumericFormControl = (props: NumericFormControlProps) => {
     }
 
     useEffect(() => {
-        if(value && !isNaN(value)) {
+        if(hasNumericValue(value)) {
             setInputValue(formatNumber(value, decimals, precision));
         } else {
             setInputValue('');
@@ -91,6 +94,7 @@ export const NumericFormControl = (props: NumericFormControlProps) => {
         readOnly={props.readOnly}
         disabled={props.disabled}
         size={props.size}
+        placeholder={props.placeholder}
         isValid={props.isValid}
         isInvalid={props.isInvalid}
         onFocus={e => e.target.select()}
