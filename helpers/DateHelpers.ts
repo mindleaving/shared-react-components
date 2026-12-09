@@ -73,3 +73,9 @@ export const parseDateInput = (input: string, locale: string, enableTime?: boole
     }
     return undefined;
 }
+export const getBirthDateTime = (birthDate: string, timeOfBirth?: string | null): Date => {
+    if(!timeOfBirth) {
+        return new Date(birthDate);
+    }
+    return new Date(`${birthDate} ${timeOfBirth}`);
+}
