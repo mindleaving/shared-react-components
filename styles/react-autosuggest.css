@@ -55,3 +55,11 @@
   .react-autosuggest__suggestion--highlighted {
     background-color: #ddd;
   }
+[data-bs-theme=dark] .react-autosuggest__suggestions-container--open {
+    border-color: var(--bs-border-color);
+    background-color: var(--bs-body-bg);
+}
+
+[data-bs-theme=dark] .react-autosuggest__suggestion--highlighted {
+    background-color: var(--bs-secondary-bg);
+}
