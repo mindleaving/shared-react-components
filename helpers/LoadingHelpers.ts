@@ -2,6 +2,7 @@ import { apiClient } from "../communication/ApiClient";
 import { QueryParameters } from "../types/frontendTypes";
 import { showErrorAlert } from "./AlertHelpers";
 import { handleResponse } from "./ApiResponseHandler";
+import { withPreferredLanguage } from "./RequestHelpers";
 
 export const buildLoadObjectFunc = <T>(
     apiPath: string,
@@ -25,7 +26,7 @@ export const loadObject = async <T>(
         onItemLoaded(item);
     }
     try {
-        const response = await apiClient.instance!.get(apiPath, params, { handleError: false });
+        const response = await apiClient.instance!.get(apiPath, withPreferredLanguage(params), { handleError: false });
         await handleResponse(response, errorText, onSuccess, onFailure);
     } catch (error: any) {
         if(onFailure) {

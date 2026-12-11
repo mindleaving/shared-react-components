@@ -1,6 +1,7 @@
 import { apiClient } from "../communication/ApiClient";
 import { OrderDirection } from "../types/enums";
 import { showErrorAlert } from "./AlertHelpers";
+import { withPreferredLanguage } from "./RequestHelpers";
 
 export default class PagedTableLoader<T> {
     apiControllerPath: string;
@@ -37,7 +38,7 @@ export default class PagedTableLoader<T> {
             if(this.filter) {
                 Object.assign(params, this.filter);
             }
-            const response = await apiClient.instance!.get(apiMethodPath, params);
+            const response = await apiClient.instance!.get(apiMethodPath, withPreferredLanguage(params));
             const items = await response.json() as T[];
             this.callback(items);
         } catch(error: any) {

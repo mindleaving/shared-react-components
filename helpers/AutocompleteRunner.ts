@@ -1,5 +1,6 @@
 import { apiClient } from "../communication/ApiClient";
 import { QueryParameter } from "../types/frontendTypes";
+import { withPreferredLanguage } from "./RequestHelpers";
 
 export class AutocompleteRunner<T> {
     url: string;
@@ -31,7 +32,7 @@ export class AutocompleteRunner<T> {
         if(this.orderBy) {
             params.push({ key: 'orderBy', value: this.orderBy });
         }
-        const response = await apiClient.instance!.get(this.url, params);
+        const response = await apiClient.instance!.get(this.url, withPreferredLanguage(params));
         const items = await response.json() as T[];
         return items;
     }
