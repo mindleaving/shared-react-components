@@ -23,7 +23,7 @@ export interface RouteDefinition {
     path: string;
     element: ReactNode;
     usesCustomLayout?: boolean;
-};
+}
 export interface IdAutocompleteProps {
     value?: string | null;
     onChange: (id: string | undefined, item?: unknown) => void;
@@ -106,8 +106,8 @@ export interface ReorderableListItemLight {
 }
 export interface FileUploadResult {
     status: number;
-    response: any
-};
+    response: any;
+}
 export interface LogoutActions {
     preLogout?: () => void | Promise<void>;
     postLogout?: (logoutResult: LogoutResult) => void | Promise<void>;
