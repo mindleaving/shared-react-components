@@ -13,6 +13,7 @@ export interface ApiClientOptions {
     includeCredentials?: boolean;
     stringifyBody?: boolean;
     csrfHeaderName?: string;
+    headers?: Record<string, string>;
 }
 
 export interface ApiClientOidcOptions {
@@ -399,7 +400,7 @@ export class ApiClient {
 
         const requestUrl = this.buildUrl(path, params);
         const jsonBody = body && options.stringifyBody ? this._convertToJson(body) : body;
-        const headers: Record<string, string> = {};
+        const headers: Record<string, string> = { ...options.headers };
         if(method === "PATCH") {
             headers['Content-Type'] = 'application/json-patch+json';
         } else if(options.contentType) {
